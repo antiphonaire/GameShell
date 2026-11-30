@@ -838,6 +838,15 @@ Utilisation : Créer un répertoire nommé hutte.
 
         let activeMissionTier = 'all';
 
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function setMissionTier(tier) {
             activeMissionTier = tier;
             document.querySelectorAll('.tier-btn').forEach(b => {
@@ -874,15 +883,15 @@ Utilisation : Créer un répertoire nommé hutte.
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="px-2 py-0.5 rounded border text-xs font-bold ${badge}">MISSION ${m.num}</span>
-                            <span class="text-xs text-slate-400 font-semibold">${m.title}</span>
+                            <span class="text-xs text-slate-400 font-semibold">${escapeHtml(m.title)}</span>
                         </div>
-                        <p class="text-xs text-slate-300">${m.goal}</p>
+                        <p class="text-xs text-slate-300">${escapeHtml(m.goal)}</p>
                         <div class="text-[11px] text-slate-400 bg-[#040810] p-2 rounded border border-[#162235]">
-                            💡 <span class="text-slate-300">Indice :</span> ${m.hint}
+                            💡 <span class="text-slate-300">Indice :</span> ${escapeHtml(m.hint)}
                         </div>
                     </div>
                     <div class="pt-2 border-t border-[#162235] flex items-center justify-between gap-2">
-                        <code id="msol-${m.num}" class="hidden text-xs text-[#00ff66] font-bold bg-black px-2 py-1 rounded border border-[#00ff66]/40">${m.cmd}</code>
+                        <code id="msol-${m.num}" class="hidden text-xs text-[#00ff66] font-bold bg-black px-2 py-1 rounded border border-[#00ff66]/40">${escapeHtml(m.cmd)}</code>
                         <span id="mmask-${m.num}" class="text-[11px] text-slate-500 italic">Commande masquée</span>
                         <button onclick="toggleMissionSol(${m.num}, this)" class="text-xs px-2.5 py-1 rounded bg-[#162235] hover:bg-[#00f0ff] hover:text-black text-slate-200 transition shrink-0">
                             👁️ Voir commande
@@ -917,12 +926,14 @@ Utilisation : Créer un répertoire nommé hutte.
                 const item = document.createElement('div');
                 item.className = 'bg-[#040810] border border-[#162235] hover:border-[#00ff66] p-3.5 rounded-lg flex flex-col justify-between gap-2 transition';
                 item.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <code class="text-xs md:text-sm font-bold text-[#00ff66]">${c.cmd}</code>
-                        <button onclick="copyText('${c.cmd.replace(/'/g, "\\'")}', this)" class="text-[10px] px-2 py-0.5 bg-[#162235] hover:bg-[#00ff66] hover:text-black rounded">Copier</button>
+                    <div class="flex items-center justify-between gap-2">
+                        <code class="text-xs md:text-sm font-bold text-[#00ff66]">${escapeHtml(c.cmd)}</code>
+                        <button type="button" class="copy-cheat-btn text-[10px] px-2 py-0.5 bg-[#162235] hover:bg-[#00ff66] hover:text-black rounded shrink-0">Copier</button>
                     </div>
-                    <p class="text-xs text-slate-400">${c.desc}</p>
+                    <p class="text-xs text-slate-400">${escapeHtml(c.desc)}</p>
                 `;
+                const btn = item.querySelector('.copy-cheat-btn');
+                btn.addEventListener('click', () => copyText(c.cmd, btn));
                 container.appendChild(item);
             });
         }
